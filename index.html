@@ -1,0 +1,493 @@
+<!doctype html>
+<html lang="es">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>Admisiones CDE</title>
+    <link rel="stylesheet" href="admisiones.css" />
+  </head>
+  <body>
+    <aside class="sidebar">
+      <img src="cde-admisiones-logo.png" alt="Casa de las Estrellas" />
+      <h1 data-i18n="app.title">Admisiones CDE</h1>
+      <p data-i18n="app.subtitle">Reinscripcion y expediente interno</p>
+      <nav aria-label="Modulos de admisiones">
+        <button class="active" type="button" data-view="dashboard" data-i18n="nav.dashboard">Dashboard</button>
+        <button type="button" data-view="profile" data-i18n="nav.profile">Perfil</button>
+        <button type="button" data-view="admissions" data-i18n="nav.admissions">Admisiones</button>
+        <button type="button" data-view="form" data-i18n="nav.form">Formulario</button>
+        <button type="button" data-view="documents" data-i18n="nav.documents">Documentos</button>
+        <button type="button" data-view="ins" data-i18n="nav.ins">INS</button>
+        <button type="button" data-view="send" data-i18n="nav.send">Envio</button>
+        <button type="button" data-view="emails" data-i18n="nav.emails">Correos</button>
+      </nav>
+    </aside>
+
+    <main>
+      <header class="topbar">
+        <div>
+          <span class="eyebrow">Casa de las Estrellas</span>
+          <h2 id="view-title" data-i18n="nav.dashboard">Dashboard</h2>
+          <p data-i18n="app.note">Los datos publicos se llenan una vez; los codigos internos se generan solo en la pestaña INS.</p>
+        </div>
+        <div class="top-actions">
+          <label class="language-label" for="language" data-i18n="app.language">Idioma</label>
+          <select id="language">
+            <option value="es">ES</option>
+            <option value="en">EN</option>
+          </select>
+        </div>
+      </header>
+
+      <section class="view active" id="dashboard-view">
+        <div class="dashboard-grid">
+          <article class="metric-card metric-blue" data-dashboard-jump="profile">
+            <span class="metric-icon">👥</span>
+            <span data-i18n="dashboard.totalStudents">Estudiantes</span>
+            <strong id="total-students">0</strong>
+          </article>
+          <article class="metric-card metric-orange" data-dashboard-filter="forms">
+            <span class="metric-icon">📄</span>
+            <span data-i18n="dashboard.formsIncomplete">Formularios incompletos</span>
+            <strong id="forms-incomplete">0</strong>
+          </article>
+          <article class="metric-card metric-gold" data-dashboard-jump="documents">
+            <span class="metric-icon">📁</span>
+            <span data-i18n="dashboard.docsPending">Documentos pendientes</span>
+            <strong id="docs-pending">0</strong>
+          </article>
+          <article class="metric-card metric-green" data-dashboard-filter="enrolled">
+            <span class="metric-icon">🎓</span>
+            <span data-i18n="dashboard.enrolled">Matriculados</span>
+            <strong id="enrolled-students">0</strong>
+          </article>
+          <article class="metric-card metric-purple" data-dashboard-filter="scholarship">
+            <span class="metric-icon">🏅</span>
+            <span data-i18n="dashboard.scholarshipRequests">Solicitudes de beca</span>
+            <strong id="scholarship-students">0</strong>
+          </article>
+          <article class="metric-card metric-teal" data-dashboard-filter="drive">
+            <span class="metric-icon">◈</span>
+            <span data-i18n="dashboard.driveCreated">Expedientes Drive creados</span>
+            <strong id="drive-created">0</strong>
+          </article>
+        </div>
+
+        <div class="dashboard-main">
+          <div class="card pending-card">
+            <h3 data-i18n="dashboard.pendingActions">Acciones pendientes</h3>
+            <div class="pending-action-list" id="dashboard-pending-actions"></div>
+          </div>
+
+          <div class="card funnel-card">
+            <h3 data-i18n="dashboard.funnelTitle">Actividad de admisiones</h3>
+            <div class="funnel-layout">
+              <div class="funnel-graphic" aria-hidden="true">
+                <div></div>
+                <div></div>
+                <div></div>
+                <div></div>
+                <div></div>
+              </div>
+              <div class="funnel-rows" id="admissions-funnel"></div>
+            </div>
+          </div>
+
+          <div class="card department-card">
+            <h3 data-i18n="dashboard.departmentQuick">Vista rapida por departamento</h3>
+            <div class="department-list" id="department-list"></div>
+          </div>
+        </div>
+
+        <div class="card dashboard-students-card">
+          <div class="section-head">
+            <div>
+              <h3 data-i18n="dashboard.studentsList">Lista principal de estudiantes</h3>
+              <p data-i18n="dashboard.studentsHelp">Busca, abre expedientes y revisa requisitos pendientes desde un solo lugar.</p>
+            </div>
+            <button class="primary" type="button" id="save-student" data-i18n="action.saveStudent">Guardar estudiante</button>
+          </div>
+          <div class="dashboard-tools">
+            <label>
+              <span data-i18n="dashboard.search">Buscar estudiante</span>
+              <input id="student-search" type="search" placeholder="Nombre, grado, encargado, correo..." data-i18n-placeholder="dashboard.searchPlaceholder" />
+            </label>
+            <label>
+              <span data-i18n="dashboard.filter">Filtro</span>
+              <select id="student-filter">
+                <option value="all" data-i18n="dashboard.filterAll">Todos</option>
+                <option value="pending" data-i18n="dashboard.filterPending">Con pendientes</option>
+                <option value="ready" data-i18n="dashboard.filterReady">Listos</option>
+                <option value="forms" data-i18n="dashboard.formsIncomplete" selected>Formularios incompletos</option>
+                <option value="docs" data-i18n="dashboard.filterDocs">Documentos pendientes</option>
+                <option value="notEnrolled" data-i18n="dashboard.filterNotEnrolled">No matriculados</option>
+                <option value="scholarship" data-i18n="dashboard.scholarshipRequests">Solicitudes de beca</option>
+                <option value="enrolled" data-i18n="dashboard.enrolled">Matriculados</option>
+                <option value="drive" data-i18n="dashboard.driveCreated">Expedientes Drive creados</option>
+              </select>
+            </label>
+          </div>
+          <div class="quick-filters" aria-label="Filtros rapidos de estudiantes">
+            <button type="button" data-dashboard-filter="forms" data-i18n="dashboard.formsIncomplete">Formularios incompletos</button>
+            <button type="button" data-dashboard-filter="pending" data-i18n="dashboard.filterPending">Con pendientes</button>
+            <button type="button" data-dashboard-filter="docs" data-i18n="dashboard.filterDocs">Documentos pendientes</button>
+            <button type="button" data-dashboard-filter="notEnrolled" data-i18n="dashboard.filterNotEnrolled">No matriculados</button>
+            <button type="button" data-dashboard-filter="all" data-i18n="dashboard.filterAll">Todos</button>
+          </div>
+          <div class="table-wrap">
+            <table class="students-table">
+              <thead>
+                <tr>
+                  <th data-i18n="table.student">Estudiante</th>
+                  <th data-i18n="table.grade">Grado</th>
+                  <th data-i18n="table.guardian">Encargado</th>
+                  <th data-i18n="table.profile">Perfil</th>
+                  <th data-i18n="table.documents">Documentos</th>
+                  <th>INS</th>
+                  <th data-i18n="table.pending">Pendientes</th>
+                  <th data-i18n="table.actions">Acciones</th>
+                </tr>
+              </thead>
+              <tbody id="students-body"></tbody>
+            </table>
+          </div>
+        </div>
+        <div class="card dashboard-roster-card">
+          <div class="section-head">
+            <div>
+              <h3 data-i18n="grades.title">Lista por grados 2026/27</h3>
+              <p data-i18n="grades.help">Los estudiantes marcados en rojo/rosa se manejan como no confirmados.</p>
+            </div>
+            <label class="import-button">
+              <span data-i18n="grades.import">Importar CSV</span>
+              <input id="grade-roster-file" type="file" accept=".csv,text/csv" />
+            </label>
+          </div>
+          <div class="grade-summary" id="grade-summary"></div>
+          <div class="table-wrap">
+            <table class="grade-roster-table">
+              <thead>
+                <tr>
+                  <th data-i18n="table.student">Estudiante</th>
+                  <th data-i18n="table.grade">Grado</th>
+                  <th data-i18n="table.status">Estado</th>
+                  <th data-i18n="table.category">Tipo</th>
+                  <th data-i18n="table.matricula">Matrícula</th>
+                  <th data-i18n="table.form">Formulario</th>
+                  <th data-i18n="table.guardian">Encargado</th>
+                  <th data-i18n="table.email">Correo</th>
+                  <th data-i18n="table.notes">Notas</th>
+                </tr>
+              </thead>
+              <tbody id="grade-roster-body"></tbody>
+            </table>
+          </div>
+        </div>
+      </section>
+
+      <section class="view" id="admissions-view">
+        <div class="card admissions-process-card">
+          <div class="section-head">
+            <div>
+              <h3 data-i18n="admissions.title">Proceso de admisiones</h3>
+              <p data-i18n="admissions.help">Seguimiento por pasos para nuevos estudiantes y reinscripcion.</p>
+            </div>
+            <button class="primary" type="button" id="admissions-mass-email" data-i18n="admissions.massEmail">Enviar correo del paso</button>
+          </div>
+          <div class="form-subtabs" id="admissions-subtabs" role="tablist" aria-label="Proceso de admisiones">
+            <button class="active" type="button" role="tab" data-admission-process="new" data-i18n="admissions.newStudents">Nuevos estudiantes</button>
+            <button type="button" role="tab" data-admission-process="reenrollment" data-i18n="admissions.reEnrollment">Reinscripcion</button>
+          </div>
+          <div class="admissions-summary" id="admissions-summary"></div>
+          <div class="admissions-stepper" id="admissions-stepper"></div>
+        </div>
+
+        <div class="card admissions-list-card">
+          <div class="section-head">
+            <div>
+              <h3 id="admissions-list-title" data-i18n="admissions.listTitle">Lista de seguimiento</h3>
+              <p id="admissions-list-help" data-i18n="admissions.listHelp">Filtra por paso, abre el perfil y registra el avance.</p>
+            </div>
+          </div>
+          <div class="dashboard-tools">
+            <label>
+              <span data-i18n="admissions.search">Buscar estudiante</span>
+              <input id="admissions-search" type="search" data-i18n-placeholder="dashboard.searchPlaceholder" placeholder="Nombre, grado, encargado, correo..." />
+            </label>
+            <label>
+              <span data-i18n="admissions.stepFilter">Filtrar por paso</span>
+              <select id="admissions-step-filter"></select>
+            </label>
+          </div>
+          <div class="table-wrap">
+            <table class="admissions-table">
+              <thead>
+                <tr>
+                  <th data-i18n="table.student">Estudiante</th>
+                  <th data-i18n="table.grade">Grado</th>
+                  <th data-i18n="admissions.currentStep">Paso actual</th>
+                  <th data-i18n="admissions.status">Estado</th>
+                  <th data-i18n="table.guardian">Encargado</th>
+                  <th data-i18n="table.email">Correo</th>
+                  <th data-i18n="table.actions">Acciones</th>
+                </tr>
+              </thead>
+              <tbody id="admissions-body"></tbody>
+            </table>
+          </div>
+        </div>
+      </section>
+
+      <section class="view" id="profile-view">
+        <div class="card">
+          <div class="section-head">
+            <div>
+              <h3 data-i18n="profile.searchTitle">Buscar estudiante</h3>
+              <p data-i18n="profile.searchHelp">Busca por nombre, grado, encargado o correo. Selecciona un estudiante para ver el expediente abajo.</p>
+            </div>
+            <div class="send-actions">
+              <button class="primary" type="button" id="download-grade-list" data-i18n="action.downloadGradeList">Descargar lista por grados</button>
+              <button type="button" id="download-profile" data-i18n="action.downloadProfile">Descargar perfil</button>
+            </div>
+          </div>
+          <div class="dashboard-tools">
+            <label>
+              <span data-i18n="profile.search">Buscar</span>
+              <input id="profile-search" type="search" data-i18n-placeholder="profile.searchPlaceholder" placeholder="Nombre, grado, encargado, correo..." />
+            </label>
+            <label>
+              <span data-i18n="profile.gradeFilter">Filtrar por grado</span>
+              <select id="profile-grade-filter"></select>
+            </label>
+          </div>
+          <div class="table-wrap">
+            <table class="profile-students-table">
+              <thead>
+                <tr>
+                  <th data-i18n="table.student">Estudiante</th>
+                  <th data-i18n="table.grade">Grado</th>
+                  <th data-i18n="table.status">Estado</th>
+                  <th data-i18n="table.category">Tipo</th>
+                  <th data-i18n="table.guardian">Encargado</th>
+                  <th data-i18n="table.actions">Acciones</th>
+                </tr>
+              </thead>
+              <tbody id="profile-students-body"></tbody>
+            </table>
+          </div>
+        </div>
+        <div class="card">
+          <div class="section-head">
+            <div>
+              <h3 id="selected-profile-title" data-i18n="profile.detailTitle">Perfil completo del estudiante</h3>
+              <p id="selected-profile-subtitle" data-i18n="profile.detailHelp">Selecciona un estudiante de la lista para ver su perfil, documentos pendientes y datos principales.</p>
+            </div>
+          </div>
+          <div id="profile-documents-panel"></div>
+        </div>
+        <div class="profile-grid" id="student-profile"></div>
+      </section>
+
+      <section class="view" id="form-view">
+        <div class="card forms-hub">
+          <div class="section-head">
+            <div>
+              <h3 data-i18n="formsHub.title">Biblioteca de formularios</h3>
+              <p data-i18n="formsHub.help">Usa una sola pestaña principal y cambia entre los formularios requeridos para admisiones.</p>
+            </div>
+          </div>
+          <div class="form-subtabs" id="form-subtabs" role="tablist" aria-label="Formularios de admisiones"></div>
+          <div class="forms-dashboard-panel" id="forms-dashboard-panel">
+            <div class="forms-dashboard" id="forms-dashboard"></div>
+            <div class="form-response-panel">
+              <div class="section-head">
+                <div>
+                  <h3 id="form-response-title" data-i18n="formsHub.responseList">Lista de seguimiento</h3>
+                  <p id="form-response-help" data-i18n="formsHub.responseHelp">Selecciona un boton de resumen para ver la lista correspondiente.</p>
+                </div>
+                <button class="primary" type="button" id="send-form-reminder" data-i18n="formsHub.sendMassEmail">Enviar correo masivo</button>
+              </div>
+              <div class="table-wrap compact-table">
+                <table class="form-response-table">
+                  <thead>
+                    <tr>
+                      <th data-i18n="table.student">Estudiante</th>
+                      <th data-i18n="table.grade">Grado</th>
+                      <th data-i18n="table.guardian">Encargado</th>
+                      <th data-i18n="table.status">Estado</th>
+                      <th data-i18n="table.email">Correo</th>
+                      <th data-i18n="table.actions">Acciones</th>
+                    </tr>
+                  </thead>
+                  <tbody id="form-response-body"></tbody>
+                </table>
+              </div>
+            </div>
+          </div>
+          <div class="form-preview" id="form-preview"></div>
+        </div>
+
+        <form id="admissions-form" class="form-grid">
+          <section class="card wide-card">
+            <h3 data-i18n="formsHub.internalTitle">Registro interno del estudiante</h3>
+            <p class="helper" data-i18n="formsHub.internalHelp">Este formulario alimenta el perfil, dashboard e INS. Los formularios familiares y docentes se visualizan arriba.</p>
+          </section>
+          <section class="card">
+            <h3 data-i18n="form.student">Estudiante</h3>
+            <div class="fields">
+              <label><span data-i18n="field.academicYear">Ano lectivo</span><input name="academicYear" value="2026-2027" /></label>
+              <label><span data-i18n="field.studentName">Nombre completo</span><input name="studentName" required /></label>
+              <label><span data-i18n="field.birthDate">Fecha de nacimiento</span><input name="birthDate" type="date" required /></label>
+              <label><span data-i18n="field.age">Edad</span><input name="age" readonly /></label>
+              <label><span data-i18n="field.gender">Genero</span><select name="gender" required></select></label>
+              <label><span data-i18n="field.idType">Tipo de identificacion</span><select name="idType" required></select></label>
+              <label><span data-i18n="field.idNumber">Identificacion o pasaporte</span><input name="idNumber" required /></label>
+              <label><span data-i18n="field.nationality">Nacionalidad</span><select name="nationality" required></select></label>
+              <label><span data-i18n="field.countryOrigin">Pais de origen</span><select name="countryOrigin"></select></label>
+              <label><span data-i18n="field.grade">Nivel solicitado</span><input name="grade" placeholder="Kinder, Primaria..." /></label>
+              <label><span data-i18n="field.primaryLanguage">Idioma principal</span><input name="primaryLanguage" /></label>
+              <label><span data-i18n="field.secondaryLanguage">Segundo idioma</span><input name="secondaryLanguage" /></label>
+            </div>
+          </section>
+
+          <section class="card">
+            <h3 data-i18n="form.family">Familia y contacto</h3>
+            <div class="fields">
+              <label><span data-i18n="field.guardianName">Encargado principal</span><input name="guardianName" required /></label>
+              <label><span data-i18n="field.email">Correo</span><input name="email" type="email" required /></label>
+              <label><span data-i18n="field.phoneType">Tipo de telefono</span><select name="phoneType" required></select></label>
+              <label><span data-i18n="field.phone">Telefono</span><input name="phone" required /></label>
+              <label><span data-i18n="field.parentAddress">Direccion de padres</span><input name="parentAddress" /></label>
+              <label><span data-i18n="field.motherName">Nombre de madre</span><input name="motherName" /></label>
+              <label><span data-i18n="field.motherId">Pasaporte/cedula madre</span><input name="motherId" /></label>
+              <label><span data-i18n="field.motherPhone">Telefono madre</span><input name="motherPhone" /></label>
+              <label><span data-i18n="field.fatherName">Nombre de padre</span><input name="fatherName" /></label>
+              <label><span data-i18n="field.fatherId">Pasaporte/cedula padre</span><input name="fatherId" /></label>
+              <label><span data-i18n="field.fatherPhone">Telefono padre</span><input name="fatherPhone" /></label>
+              <label><span data-i18n="field.emergencyContact">Contacto de emergencia</span><input name="emergencyContact" /></label>
+              <label><span data-i18n="field.emergencyPhone">Telefono de emergencia</span><input name="emergencyPhone" /></label>
+            </div>
+          </section>
+
+          <section class="card">
+            <h3 data-i18n="form.healthSchool">Salud y escuela</h3>
+            <div class="fields">
+              <label><span data-i18n="field.doctorName">Doctor / pediatra</span><input name="doctorName" /></label>
+              <label><span data-i18n="field.doctorPhone">Telefono doctor</span><input name="doctorPhone" /></label>
+              <label><span data-i18n="field.siblings">Hermanos en la escuela</span><input name="siblings" /></label>
+              <label><span data-i18n="field.childPhoto">Foto actual del estudiante</span><input name="childPhoto" type="file" accept="image/*" /></label>
+              <label class="wide"><span data-i18n="field.allergies">Alergias</span><textarea name="allergies" rows="2"></textarea></label>
+              <label class="wide"><span data-i18n="field.mepNotes">Notas MEP / Iveth</span><textarea name="mepNotes" rows="2"></textarea></label>
+            </div>
+          </section>
+
+          <section class="card">
+            <h3 data-i18n="form.address">Direccion</h3>
+            <div class="fields">
+              <label><span data-i18n="field.province">Provincia</span><select name="province" required></select></label>
+              <label><span data-i18n="field.canton">Canton</span><select name="canton" required></select></label>
+              <label><span data-i18n="field.district">Distrito</span><select name="district" required></select></label>
+              <label class="wide"><span data-i18n="field.address">Direccion completa</span><textarea name="address" rows="3" required></textarea></label>
+            </div>
+          </section>
+
+          <section class="actions">
+            <button class="primary" type="submit" data-i18n="action.submit">Guardar y preparar envio</button>
+            <button type="button" id="clear-form" data-i18n="action.clear">Limpiar</button>
+          </section>
+        </form>
+      </section>
+
+      <section class="view" id="documents-view">
+        <div class="card">
+          <div class="section-head">
+            <div>
+              <h3 data-i18n="documents.title">Documentos, formularios y contratos</h3>
+              <p data-i18n="documents.help">Lista base 2026/27 para revisar por estudiante. Val's contract se agrego como requerido.</p>
+            </div>
+          </div>
+          <div class="reference-links">
+            <a href="https://docs.google.com/document/d/13YzE7DBehkpBrBUxuwd1O28fRcLm-dOWh0NrFHsZIVk/edit?tab=t.0" target="_blank" rel="noreferrer">Forms used last year</a>
+            <a href="https://www.casadelasestrellas.org/application-form" target="_blank" rel="noreferrer">Application Form</a>
+            <a href="https://www.casadelasestrellas.org/re-enrollment" target="_blank" rel="noreferrer">Re-Enrollment Form</a>
+            <a href="https://www.casadelasestrellas.org/teacher-form-primary" target="_blank" rel="noreferrer">Teacher Form Primary</a>
+            <a href="https://www.casadelasestrellas.org/teacher-from-early-childhood" target="_blank" rel="noreferrer">Teacher Form EC</a>
+          </div>
+          <div class="table-wrap">
+            <table class="documents-table">
+              <thead>
+                <tr>
+                  <th data-i18n="documents.item">Documento</th>
+                  <th data-i18n="documents.status">Estado</th>
+                  <th data-i18n="documents.owner">Responsable</th>
+                  <th data-i18n="documents.notes">Notas</th>
+                </tr>
+              </thead>
+              <tbody id="documents-body"></tbody>
+            </table>
+          </div>
+        </div>
+      </section>
+
+      <section class="view" id="ins-view">
+        <div class="card">
+          <div class="section-head">
+            <div>
+              <h3 data-i18n="ins.title">Pestana INS automatica</h3>
+              <p data-i18n="ins.help">Esta vista traduce las respuestas familiares a los codigos internos de la plantilla INS.</p>
+            </div>
+            <button class="primary" type="button" id="download-ins" data-i18n="action.downloadCsv">Descargar CSV INS</button>
+          </div>
+          <div class="internal-panel" id="ins-settings">
+            <h4 data-i18n="form.internal">Campos internos</h4>
+            <p class="helper" data-i18n="form.internalHelp">Estos valores no se piden a la familia; se usan para preparar la carga del INS.</p>
+            <div class="fields">
+              <label><span data-i18n="field.startDate">Vigencia desde</span><input data-field="startDate" type="date" value="2026-01-01" /></label>
+              <label><span data-i18n="field.endDate">Vigencia hasta</span><input data-field="endDate" type="date" value="2027-01-01" /></label>
+              <label><span data-i18n="field.tariff">Tipo tarifa INS</span><select data-field="tariff"></select></label>
+              <label><span data-i18n="field.risk">Tipo riesgo INS</span><select data-field="risk"></select></label>
+            </div>
+          </div>
+          <div class="table-wrap">
+            <table id="ins-table">
+              <thead></thead>
+              <tbody></tbody>
+            </table>
+          </div>
+        </div>
+      </section>
+
+      <section class="view" id="send-view">
+        <div class="card success-card">
+          <h3 data-i18n="send.title">Envio del formulario</h3>
+          <p id="send-status" data-i18n="send.pending">Cuando guardes el formulario, aqui aparecera el mensaje para la familia y el correo listo.</p>
+          <div class="send-actions">
+            <a class="primary link-button" id="email-link" href="#" data-i18n="action.openEmail">Abrir correo</a>
+            <button type="button" id="copy-email" data-i18n="action.copyEmail">Copiar mensaje</button>
+          </div>
+          <textarea id="confirmation-email" rows="18" readonly></textarea>
+        </div>
+      </section>
+
+      <section class="view" id="emails-view">
+        <div class="card">
+          <h3 data-i18n="emails.title">Plantillas de correo</h3>
+          <div class="template-grid">
+            <article>
+              <h4 data-i18n="emails.invite">Invitacion Form 1</h4>
+              <textarea id="invite-template" rows="18" readonly></textarea>
+            </article>
+            <article>
+              <h4 data-i18n="emails.confirm">Confirmacion despues de enviar</h4>
+              <textarea id="confirm-template" rows="18" readonly></textarea>
+            </article>
+          </div>
+        </div>
+      </section>
+    </main>
+
+    <script src="ins-catalogs.js"></script>
+    <script src="grade-roster-2026.js"></script>
+    <script src="admisiones.js"></script>
+  </body>
+</html>
