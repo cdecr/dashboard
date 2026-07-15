@@ -1,0 +1,10 @@
+.forms-layout .form-panel { min-height: 520px; }
+.form-switcher { display: grid; gap: 10px; margin-bottom: 16px; }
+.token-badge { display: inline-flex; align-items: center; gap: 7px; border: 1px solid var(--line); border-radius: 999px; padding: 6px 10px; color: var(--accent-dark); background: var(--accent-soft); font-size: .82rem; font-weight: 800; }
+.section-intro { border: 1px solid var(--line); border-radius: 8px; padding: 14px; background: #fbfeff; margin-bottom: 16px; color: var(--muted); }
+.file-list { display: grid; gap: 6px; color: var(--muted); font-size: .84rem; }
+.lookup-row { display: grid; grid-template-columns: minmax(0,1fr) minmax(120px,.4fr) auto; gap: 10px; align-items: end; margin-bottom: 16px; }
+.invalid-link { background: #fff3f1; border-color: #efc5be; color: #8d2c25; }
+@media (max-width: 640px) {
+  .lookup-row { grid-template-columns: 1fr; }
+}

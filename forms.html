@@ -1,0 +1,66 @@
+<!doctype html>
+<html lang="es">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Casa de las Estrellas | Formularios</title>
+  <link rel="stylesheet" href="admisiones.css">
+  <link rel="stylesheet" href="forms.css">
+</head>
+<body>
+  <div class="shell">
+    <header class="hero">
+      <div class="brand">
+        <img class="brand-logo" src="cde-admisiones-logo.png" alt="Casa de las Estrellas">
+        <div>
+          <p class="eyebrow" data-i18n="admissions">Admisiones</p>
+          <h1 data-i18n="title">Casa de las Estrellas</h1>
+          <p data-i18n="formsSubtitle">Formularios dinámicos para familias y docentes</p>
+        </div>
+      </div>
+      <div class="language-card" aria-label="Language selector">
+        <button class="lang-btn active" type="button" data-lang="es">Español</button>
+        <button class="lang-btn" type="button" data-lang="en">English</button>
+      </div>
+    </header>
+
+    <main class="layout forms-layout">
+      <aside class="sidebar">
+        <div class="progress-summary">
+          <span id="formTypeLabel">forms.html</span>
+          <strong id="formTitle">Formulario</strong>
+          <div class="progress-track"><span id="progressBar"></span></div>
+        </div>
+        <nav id="stepNav" class="step-nav"></nav>
+      </aside>
+
+      <section class="form-panel">
+        <div id="tokenPanel" class="alert hidden"></div>
+        <form id="dynamicForm" novalidate>
+          <div id="formMessages" class="form-messages" aria-live="polite"></div>
+          <div id="steps"></div>
+          <div class="actions">
+            <button id="prevBtn" class="btn secondary" type="button" data-i18n="previous">Anterior</button>
+            <button id="saveBtn" class="btn secondary" type="button" data-i18n="save">Guardar borrador</button>
+            <span id="draftStatus" class="draft-status"></span>
+            <button id="nextBtn" class="btn primary" type="button" data-i18n="next">Siguiente</button>
+            <button id="submitBtn" class="btn primary hidden" type="submit" data-i18n="submit">Enviar</button>
+          </div>
+        </form>
+        <section id="successPanel" class="success hidden" tabindex="-1">
+          <div class="success-mark">✓</div>
+          <h2 id="successTitle">Formulario enviado.</h2>
+          <p id="successBody">Gracias. Hemos recibido la información.</p>
+        </section>
+      </section>
+    </main>
+  </div>
+
+  <script src="sync-config.js"></script>
+  <script src="catalogs.js"></script>
+  <script src="students-data.js"></script>
+  <script src="translations.js"></script>
+  <script src="auth.js"></script>
+  <script src="forms.js"></script>
+</body>
+</html>
